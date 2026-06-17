@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  game-ops-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: game-ops-app
+    ports:
+      - "8000:8000"
+    volumes:
+      - game-data:/app
+    environment:
+      - DATABASE_URL=postgresql://game_ops_admin:secure_game_password@postgres-db:5432/game_event_ops
+      - MAX_SCORE_PER_SECOND=50.0
+      - MAX_KILLS_PER_SECOND=1.0
+      - SHORT_MATCH_LIMIT_SECONDS=120
+      - MAX_SCORE_SHORT_MATCH=5000
+      - MAX_KILLS_ABSOLUTE=80
+      - HIGH_PING_THRESHOLD=300
+      - MAX_KILLS_HIGH_PING=15
+    depends_on:
+      - postgres-db
+    restart: always
+
+  postgres-db:
+    image: postgres:15-alpine
+    container_name: game-ops-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=game_ops_admin
+      - POSTGRES_PASSWORD=secure_game_password
+      - POSTGRES_DB=game_event_ops
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    restart: always
+
+volumes:
+  game-data:
+  pg-data:
